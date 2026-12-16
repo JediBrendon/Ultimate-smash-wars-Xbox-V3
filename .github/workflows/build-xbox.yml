@@ -3,12 +3,12 @@ on:
   workflow_dispatch:
 jobs:
   build:
-    runs-on: windows-latest
+    runs-on: windows-2022
     steps:
       - uses: actions/checkout@v4
       - name: Put msbuild on the PATH
         uses: microsoft/setup-msbuild@v2
-      - name: Unpack the project (lsw_xbox_1.zip + lsw_xbox_2.zip)
+      - name: Unpack the project (lsw_next.zip) or use the repo folder
         shell: pwsh
         run: |
           $zs = @(Get-ChildItem -Recurse -Filter 'lsw_xbox*.zip' -ErrorAction SilentlyContinue | Where-Object { $_.FullName -notmatch '\\.git\\' } | Sort-Object Name)
