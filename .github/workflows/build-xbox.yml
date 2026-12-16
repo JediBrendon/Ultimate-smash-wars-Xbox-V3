@@ -72,8 +72,8 @@ jobs:
           msbuild xbox\USW.vcxproj /p:Configuration=Release /p:Platform=x64 /p:WindowsTargetPlatformVersion=$env:SDKVER `
             /p:AppxBundle=Never /p:UapAppxPackageBuildMode=SideloadOnly /p:AppxPackageSigningEnabled=true `
             /p:PackageCertificateKeyFile="$env:PROJECT_DIR\build\usw.pfx" /p:PackageCertificatePassword=usw-dev `
-            /p:AppxPackageDir="$env:PROJECT_DIR\build\appx\" /p:GenerateAppxPackageOnBuild=true /v:minimal
-          if ($LASTEXITCODE -ne 0) { throw 'msbuild failed - open the log above for the first error' }
+            /p:AppxPackageDir="$env:PROJECT_DIR\build\appx\" /p:GenerateAppxPackageOnBuild=true /v:minimal /flp:logfile=build.log`;verbosity=normal
+          if ($LASTEXITCODE -ne 0) { Write-Host '===== ERRORS ====='; Select-String -Path build.log -Pattern ' error ','error [A-Z]+[0-9]+','fatal' | Select-Object -First 25 | ForEach-Object { Write-Host $_.Line.Trim() }; throw 'msbuild failed - open the log above for the first error' }
           Get-ChildItem build\appx -Recurse | Select-Object FullName, Length
           if (-not (Get-ChildItem build\appx -Recurse -Include *.appx,*.msix)) { throw 'No .appx was produced' }
       - name: Collect
